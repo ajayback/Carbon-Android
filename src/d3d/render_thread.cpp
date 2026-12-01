@@ -99,20 +99,28 @@ std::vector<Range> StateRanges() {
 
 // equal bytes, 16 at a time: most of the state is compared on every draw
 bool Same(const uint8_t* a, const uint8_t* b, size_t n) {
+#if defined(__aarch64__)
     size_t i = 0;
     uint8x16_t diff = vdupq_n_u8(0);
     for (; i + 16 <= n; i += 16) diff = vorrq_u8(diff, veorq_u8(vld1q_u8(a + i), vld1q_u8(b + i)));
     if (vmaxvq_u8(diff)) return false;
     return i == n || !std::memcmp(a + i, b + i, n - i);
+#else
+    return !std::memcmp(a, b, n);
+#endif
 }
 
 constexpr size_t kPiece = 64;  // bytes compared and sent at once
 
 // equal 64 byte pieces, the scan over the state on every draw
 bool SamePiece(const uint8_t* a, const uint8_t* b) {
+#if defined(__aarch64__)
     uint8x16_t diff = vdupq_n_u8(0);
     for (size_t i = 0; i < kPiece; i += 16) diff = vorrq_u8(diff, veorq_u8(vld1q_u8(a + i), vld1q_u8(b + i)));
     return vmaxvq_u8(diff) == 0;
+#else
+    return !std::memcmp(a, b, kPiece);
+#endif
 }
 
 using Clock = std::chrono::steady_clock;
