@@ -4,6 +4,7 @@
 #include <cstdio>
 #include <mutex>
 
+#include "core/wide_math.h"
 #include "kernel/exports.h"
 
 namespace kernel {
@@ -155,7 +156,7 @@ KERNEL_EXPORT(283, RtlExtendedMagicDivide, 5) {
     int64_t n = int64_t(uint64_t(a[0]) | uint64_t(a[1]) << 32);
     uint64_t m = uint64_t(a[2]) | uint64_t(a[3]) << 32;
     uint64_t u = n < 0 ? 0 - uint64_t(n) : uint64_t(n);
-    uint64_t q = uint64_t((unsigned __int128)u * m >> 64) >> (a[4] & 0xFF);
+    uint64_t q = core::MultiplyHigh(u, m) >> (a[4] & 0xFF);
     if (n < 0) q = 0 - q;
     ctx.edx = uint32_t(q >> 32);
     return uint32_t(q);

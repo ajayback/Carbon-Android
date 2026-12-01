@@ -14,11 +14,18 @@ echo.
 set "PF86=%ProgramFiles(x86)%"
 set "VSWHERE=%PF86%\Microsoft Visual Studio\Installer\vswhere.exe"
 set "TOOLS=%CD%\out\build\android-tools-carbon"
-if not defined ANDROID_HOME set "ANDROID_HOME=D:\DevTools\Android_Studio_Sdk"
-set "NDK=%ANDROID_HOME%\ndk\28.2.13676358"
-rem CMake 3.31.6 is what the release workflow installs; 3.22.1 stays as a fallback for a PC that only has that
-set "SDKCMAKE=%ANDROID_HOME%\cmake\3.31.6\bin"
-if not exist "%SDKCMAKE%\cmake.exe" set "SDKCMAKE=%ANDROID_HOME%\cmake\3.22.1\bin"
+if not defined ANDROID_HOME if defined ANDROID_SDK_ROOT set "ANDROID_HOME=%ANDROID_SDK_ROOT%"
+if not defined ANDROID_HOME set "ANDROID_HOME=%LOCALAPPDATA%\Android\Sdk"
+set "NDK_VERSION=28.2.13676358"
+if not exist "%ANDROID_HOME%\ndk\%NDK_VERSION%\toolchains\llvm\prebuilt\windows-x86_64\bin\clang-cl.exe" (
+    for /f "usebackq tokens=*" %%i in (`powershell -NoProfile -Command "Get-ChildItem '%ANDROID_HOME%\ndk' -Directory | Sort-Object { [version]$_.Name } -Descending | Select-Object -First 1 -ExpandProperty Name"`) do set "NDK_VERSION=%%i"
+)
+set "NDK=%ANDROID_HOME%\ndk\%NDK_VERSION%"
+set "CMAKE_VERSION=3.31.6"
+if not exist "%ANDROID_HOME%\cmake\%CMAKE_VERSION%\bin\cmake.exe" (
+    for /f "usebackq tokens=*" %%i in (`powershell -NoProfile -Command "Get-ChildItem '%ANDROID_HOME%\cmake' -Directory | Sort-Object { [version]$_.Name } -Descending | Select-Object -First 1 -ExpandProperty Name"`) do set "CMAKE_VERSION=%%i"
+)
+set "SDKCMAKE=%ANDROID_HOME%\cmake\%CMAKE_VERSION%\bin"
 
 rem ---------------------------------------------------------------- tools
 echo [1/5] Tools
@@ -71,19 +78,19 @@ echo [4/5] Recompiling %GAME_XBE% into %GEN_DIR%
 "%TOOLS%\xbe_recomp.exe" %GAME_TOML% --xdk "%SDK%\xdk" >nul || goto :fail
 
 rem ---------------------------------------------------------------- Android
-echo [5/5] APK: the game code for arm64, 30 to 90 minutes the first time
+echo [5/5] APK: the game code for arm64 and ARMv7, 30 to 90 minutes the first time
 if not exist local.properties echo sdk.dir=%ANDROID_HOME:\=/%> local.properties
 rem version: UTC date-hour, the same scheme the release workflow and the server build script use, so
 rem GoFile, PC and CI builds share one version space; the workflow passes its own through GRADLE_ARGS
 echo %GRADLE_ARGS% | findstr /C:"-PversionCode" >nul
 if %ERRORLEVEL%==0 goto :haveversion
-for /f %%i in ('powershell -NoProfile -Command "Get-Date -AsUTC -Format yyyyMMddHH"') do set "VCODE=%%i"
-for /f %%i in ('powershell -NoProfile -Command "Get-Date -AsUTC -Format yyyy.MM.dd.HH"') do set "VNAME=%%i"
+for /f %%i in ('powershell -NoProfile -Command "(Get-Date).ToUniversalTime().ToString('yyyyMMddHH')"') do set "VCODE=%%i"
+for /f %%i in ('powershell -NoProfile -Command "(Get-Date).ToUniversalTime().ToString('yyyy.MM.dd.HH')"') do set "VNAME=%%i"
 set "GRADLE_ARGS=%GRADLE_ARGS% -PversionCode=%VCODE% -PversionName=%VNAME%"
 :haveversion
 echo %GRADLE_ARGS% | findstr /C:"-Ppgo=" >nul
 if errorlevel 1 if exist pgo\carbon.profdata set "GRADLE_ARGS=%GRADLE_ARGS% -Ppgo=use -PpgoProfile=pgo/carbon.profdata"
-call gradlew.bat assembleRelease -Pgame=carbon -PxbeGenerated="%GEN_DIR%" -PxbeImage=assets/%GAME_XBE% -PxbeConfig=%GAME_TOML% -PxbeGameDir=carbon -PappId=com.racas.carbon %GRADLE_ARGS% || goto :fail
+call gradlew.bat assembleRelease -Pgame=carbon -PxbeGenerated="%GEN_DIR%" -PxbeImage=assets/%GAME_XBE% -PxbeConfig=%GAME_TOML% -PxbeGameDir=carbon -PappId=com.racas.carbon -PandroidNdkVersion=%NDK_VERSION% -PandroidCmakeVersion=%CMAKE_VERSION% %GRADLE_ARGS% || goto :fail
 
 echo.
 echo   %GAME_TITLE% for Android built.
@@ -96,8 +103,8 @@ if not defined CI pause
 exit /b 0
 
 :nosdk
-echo       The Android SDK was not found complete. Install Android Studio, then in its SDK Manager:
-echo       Android SDK Platform 34, NDK 28.2.13676358 and CMake 3.31.6.
+echo       Android SDK tools were not found. Install Android Studio, then in its SDK Manager:
+echo       Android SDK Platform 34, an NDK and CMake. Installed versions are detected automatically.
 goto :fail
 
 :nogame

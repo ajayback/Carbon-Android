@@ -97,5 +97,5 @@ Only the USA Black Edition disc: `default.xbe` SHA-1 `f636a16af04171089f879a4bed
 ## Conventions
 
 - Native code is C++20 and is compiled with `-fsigned-char -fno-strict-aliasing`, matching x86 semantics.
-- Only arm64-v8a is built, minSdk 29 (`native/compat/crt.h` supplies `memfd_create`, which bionic has from API 30). Libraries are linked with 16 KB page alignment.
+- arm64-v8a and armeabi-v7a are built, minSdk 29 (`native/compat/crt.h` supplies `memfd_create`, which bionic has from API 30). Libraries are linked with 16 KB page alignment.
 - Comment style is terse, lowercase, and explains *why*, as in the existing files.

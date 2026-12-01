@@ -4,7 +4,9 @@
 #include <android/native_window.h>
 #include <dlfcn.h>
 #include <pthread.h>
+#if defined(__aarch64__)
 #include <adrenotools/driver.h>
+#endif
 
 #include <SDL3/SDL.h>
 
@@ -1361,6 +1363,7 @@ bool LoadVulkanDriver(bool try_custom, bool& used_custom) {
     void* handle = nullptr;
     const auto& o = game::Opt();
     if (try_custom && !o.gpu_driver_dir.empty() && !o.gpu_driver_lib.empty()) {
+#if defined(__aarch64__)
         std::string dir = o.gpu_driver_dir;
         if (dir.back() != '/') dir += '/';
         std::string so_path = dir + o.gpu_driver_lib;
@@ -1387,6 +1390,9 @@ bool LoadVulkanDriver(bool try_custom, bool& used_custom) {
         } else {
             LOGE("vulkan: custom driver file missing: %s, falling back to system", so_path.c_str());
         }
+#else
+        LOGE("vulkan: custom GPU drivers are unavailable on armeabi-v7a, falling back to system");
+#endif
     }
     if (!handle) handle = dlopen("libvulkan.so", RTLD_NOW | RTLD_LOCAL);
     if (!handle) {

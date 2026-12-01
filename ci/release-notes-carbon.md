@@ -11,7 +11,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Android-10%2B-3DDC84?logo=android&logoColor=white" alt="Android 10+">
-  <img src="https://img.shields.io/badge/arch-arm64--v8a-blue" alt="arm64-v8a">
+  <img src="https://img.shields.io/badge/arch-arm64--v8a%20%7C%20armeabi--v7a-blue" alt="arm64-v8a and armeabi-v7a">
   <img src="https://img.shields.io/badge/Vulkan-1.1-AC162C?logo=vulkan&logoColor=white" alt="Vulkan 1.1">
   <img src="https://img.shields.io/badge/SDL-3-1D4F91" alt="SDL3">
 </p>
@@ -51,7 +51,7 @@ The settings panel opens from the gear at the top of the screen. Android's back 
 
 ## 📱 Requirements
 
-- **Android** 10 or newer, arm64
+- **Android** 10 or newer, arm64 or ARMv7
 - **GPU** with a Vulkan 1.1 driver (Adreno 6xx+, Mali-G7x+, Xclipse)
 - **4 GB** RAM, **4 GB** free storage
 

@@ -1,7 +1,7 @@
 # Need for Speed: Carbon for Android
 An unofficial native Android port of the original Xbox version of *Need for Speed: Carbon*, with touch controls, controller and keyboard support and extended graphics options.
 
-The game's x86 code is statically recompiled ahead of time to C++ with [XboxXBE-Recomp](https://github.com/TGP482/XboxXBE-Recomp), then built for arm64. Drawing goes through Vulkan, and windowing, input and audio through SDL3. No emulator is involved.
+The game's x86 code is statically recompiled ahead of time to C++ with [XboxXBE-Recomp](https://github.com/TGP482/XboxXBE-Recomp), then built for arm64 and ARMv7. Drawing goes through Vulkan, and windowing, input and audio through SDL3. No emulator is involved.
 
 Forked from [MostWanted-Android](https://github.com/RanggaCasper/MostWanted-Android) by RanggaCasper. The Android host (Vulkan renderer, DirectSound, touch controls, settings panel) comes from [Black-Android](https://github.com/RanggaCasper/Black-Android), as [ShaolinMonks-Android](https://github.com/RanggaCasper/ShaolinMonks-Android) carries it.
 
@@ -57,7 +57,7 @@ Tested on phones: boot, the menus, the career intro and races play. Canyon and d
 Logs are in `/storage/emulated/0/Carbon/logs` (or `Android/data/com.racas.carbon/files/logs` without all files access). Please include the log when reporting a problem — GENERAL > EXPORT LOG puts a copy in Download. Report bugs on the PotatoRecomp Discord: https://discord.gg/4DTA7nVfh7
 
 ## System Requirements
-- **Android** 10 or newer, arm64.
+- **Android** 10 or newer, arm64 or ARMv7.
 - **GPU** with a Vulkan 1.1 driver, for example Adreno 6xx or newer, Mali-G7x or newer, or Xclipse.
 - **Memory**: 4 GB.
 - **Storage**: 4 GB for the game files and saves.
@@ -72,11 +72,11 @@ Put `default.xbe` in `assets/`, or put the disc image (`.iso`) in `assets/` or `
 
 ### 3. Install the dependencies
 - [Visual Studio 2022](https://visualstudio.microsoft.com/downloads/) with *Desktop development with C++*. The recompiler runs on the PC.
-- [Android Studio](https://developer.android.com/studio). In its SDK Manager, install Android SDK Platform 34, NDK `28.2.13676358` and CMake `3.31.6`. Gradle needs Java 17 to 21 (`JAVA_HOME`).
+- [Android Studio](https://developer.android.com/studio). In its SDK Manager, install Android SDK Platform 34, an NDK and CMake. `build_carbon.bat` prefers NDK `28.2.13676358` and CMake `3.31.6`, then detects the highest installed versions. Gradle needs Java 17 to 21 (`JAVA_HOME`).
 - [Python](https://www.python.org/), needed only to extract `default.xbe` from a disc image.
 
 ### 4. Build
-Run `build_carbon.bat`. It builds the recompiler, recompiles the xbe into `generated/carbon`, then builds `app/build/outputs/apk/release/app-release.apk` with Gradle. The first build compiles the whole game for arm64 and takes 30 to 90 minutes.
+Run `build_carbon.bat`. It builds the recompiler, recompiles the xbe into `generated/carbon`, then builds `app/build/outputs/apk/release/app-release.apk` with Gradle. The APK includes arm64-v8a and armeabi-v7a; the first build compiles the whole game for both and takes 30 to 90 minutes.
 
 Install the APK with:
 ```
